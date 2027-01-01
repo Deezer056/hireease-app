@@ -94,6 +94,8 @@ If the AI is unavailable, search falls back to keywords and filters.
 | 5. Communication | Messages, notifications, offers                                     | Two browsers chat live, and an accepted offer marks the application as Hired |
 | 6. Launch        | Demo logins, accessibility, security and privacy checks, case study | A newcomer completes both journeys without help                              |
 
+Phases 0 and 1 are done.
+
 ## Working routine
 
 One task per branch, API and tests before the screen, then a pull request with passing checks.

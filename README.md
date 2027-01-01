@@ -2,7 +2,7 @@
 
 A hiring platform where candidates find and apply for jobs, and recruiters find people by describing who they need in plain English.
 
-> **Status:** in development. The project setup is done, and the screen designs come next. Nothing below marked "planned" works yet.
+> **Status:** in development. Every screen is designed and can be clicked through with sample data. Accounts come next. Nothing below marked "planned" works yet.
 
 ## What it will do
 
@@ -38,7 +38,9 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The page should say "The API is connected."
+Open http://localhost:5173 for the landing page.
+
+To click through every screen, open http://localhost:5173/design/applications and use the bar at the top to change the screen or show another state, such as an empty list or a failed save. These previews use sample data and are left out of the real site.
 
 The API runs with safe defaults. To change a setting, copy `apps/api/.env.example` to `apps/api/.env`.
 
@@ -50,6 +52,12 @@ The API runs with safe defaults. To change a setting, copy `apps/api/.env.exampl
 | `npm test`       | Runs all tests                                                          |
 | `npm run check`  | Runs everything GitHub checks: formatting, lint, types, tests and build |
 | `npm run format` | Fixes formatting                                                        |
+
+## Design
+
+[DESIGN.md](DESIGN.md) holds the colours, type, grid, motion and parts every screen uses. [PRODUCT.md](PRODUCT.md) says who it is for.
+
+The people, companies and jobs are made up. The photos are AI-generated with Canva. The font is [Instrument Sans](apps/web/src/assets/fonts/OFL.txt), under the SIL Open Font License.
 
 ## Background
 

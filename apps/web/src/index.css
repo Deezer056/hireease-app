@@ -1,1 +1,254 @@
 @import "tailwindcss";
+@import "./components/motion/effects.css";
+
+/* Set by components/motion/motion.ts from the computer's own setting. */
+@custom-variant motion-reduce (&:is([data-motion="less"] *));
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("./assets/fonts/instrument-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/*
+ * Lagoon: one family of greens and one accent. Coral marks the thing to act on and nothing else.
+ * Tailwind's own colours, sizes, shadows and breakpoints are removed so only these can be used.
+ */
+@theme {
+  --color-*: initial;
+  --color-white: #fff;
+  --color-deep: #04363b;
+  --color-deep-raised: #0a4a50;
+  --color-teal: #006a6c;
+  --color-mist: #dcefea;
+  --color-line: #b5d1cc;
+  --color-ink: #06282b;
+  --color-ink-soft: #3f5b5d;
+  --color-off: #6b8887;
+
+  /* The accent */
+  --color-coral: #ff9676;
+  --color-coral-light: #ffb39b;
+  --color-focus: #d1502c;
+
+  /* Only for errors and deleting */
+  --color-problem: #b0301a;
+  --color-problem-dark: #96250f;
+  --color-problem-pale: #fde9e4;
+
+  --font-sans: "Instrument Sans", "Segoe UI", system-ui, sans-serif;
+
+  /* Every size is 16px multiplied by 1.125 some number of times. Large ones move between two steps. */
+  --text-*: initial;
+  --text-small: 1rem;
+  --text-small--line-height: 1.4;
+  --text-body: 1.125rem;
+  --text-body--line-height: 1.5;
+  --text-lead: 1.266rem;
+  --text-lead--line-height: 1.42;
+  --text-heading: 1.424rem;
+  --text-heading--line-height: 1.2;
+  --text-heading--letter-spacing: -0.015em;
+  --text-heading--font-weight: 600;
+  --text-page: clamp(2.027rem, 3.6vw, 3.247rem);
+  --text-page--line-height: 1.05;
+  --text-page--letter-spacing: -0.03em;
+  --text-page--font-weight: 600;
+  --text-section: clamp(2.566rem, 6.6vw, 6.583rem);
+  --text-section--line-height: 0.98;
+  --text-section--letter-spacing: -0.045em;
+  --text-section--font-weight: 600;
+  --text-display: min(14.4vw, 30svh);
+  --text-display--line-height: 0.82;
+  --text-display--letter-spacing: -0.055em;
+  --text-display--font-weight: 600;
+
+  --radius-*: initial;
+  --radius-control: 6px;
+  --radius-search: 10px;
+  --radius-panel: 14px;
+  --radius-full: 9999px;
+
+  --shadow-*: initial;
+  --shadow-lifted: 0 18px 40px rgb(4 54 59 / 0.28);
+
+  --breakpoint-*: initial;
+  --breakpoint-sm: 30rem;
+  --breakpoint-desk: 54rem;
+  --breakpoint-wide: 80rem;
+
+  --spacing-gutter: clamp(1.25rem, 3.4vw, 3.5rem);
+  --spacing-column: clamp(0.75rem, 1.7vw, 1.75rem);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    accent-color: var(--color-teal);
+    --ring: var(--color-focus);
+  }
+  body {
+    @apply bg-white font-sans text-body text-ink;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* Long names and links wrap instead of pushing the page sideways. */
+  h1,
+  h2,
+  h3,
+  p,
+  li,
+  dd {
+    overflow-wrap: anywhere;
+  }
+  button,
+  [role="button"] {
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::selection {
+    background: var(--color-coral);
+    color: var(--color-ink);
+  }
+  ::placeholder {
+    color: var(--color-ink-soft);
+    opacity: 1;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+}
+
+/* The focus ring follows the surface it sits on. */
+@utility on-dark {
+  --ring: var(--color-coral);
+}
+@utility on-light {
+  --ring: var(--color-focus);
+}
+
+/* Twelve columns on a laptop, four on a phone. Every screen hangs on these. */
+@utility grid-12 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--spacing-column);
+  @variant desk {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+/* A group arrives when it is reached: the first child leads, the rest follow in shrinking gaps. */
+@utility rise {
+  --far: 1.25rem;
+  opacity: 0;
+  transform: translateY(var(--far));
+  transition:
+    opacity 620ms var(--ease-out) var(--beat, 0ms),
+    transform 620ms var(--ease-out) var(--beat, 0ms);
+  [data-seen="true"] & {
+    opacity: 1;
+    transform: none;
+  }
+  [data-motion="less"] & {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* The same idea for working screens: quicker and smaller, so it never holds anyone up. */
+@utility rise-quick {
+  animation: rise-quick 260ms var(--ease-out) var(--beat, 0ms) backwards;
+  [data-motion="less"] & {
+    animation: none;
+  }
+}
+@keyframes rise-quick {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* A tick or dash that is drawn rather than switched on. */
+@utility drawn {
+  & path {
+    stroke-dasharray: 1;
+    animation: draw 320ms var(--ease-out) var(--beat, 0ms) backwards;
+  }
+  [data-motion="less"] & {
+    & path {
+      animation: none;
+    }
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* An underline that grows from the left. Set --under to 1 to hold it. */
+@utility underline-grow {
+  background: linear-gradient(var(--color-coral), var(--color-coral)) 0 calc(100% - 0.35rem) /
+    calc(var(--under, 0) * 100%) 2px no-repeat;
+  transition: background-size 240ms var(--ease-out);
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      --under: 1;
+    }
+  }
+}
+
+@utility pressable {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms ease;
+  &:active:not([aria-disabled="true"]) {
+    transform: scale(0.97);
+  }
+  [data-motion="less"] & {
+    transition: background-color 160ms ease;
+    &:active:not([aria-disabled="true"]) {
+      transform: none;
+    }
+  }
+}
+
+@utility dialog-motion {
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out);
+  &::backdrop {
+    background: rgb(4 54 59 / 0.6);
+  }
+  @starting-style {
+    &[open] {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  [data-motion="less"] & {
+    transition: opacity 220ms ease;
+    @starting-style {
+      &[open] {
+        transform: none;
+      }
+    }
+  }
+}

@@ -1,0 +1,459 @@
+/* Only what the landing page needs and utilities cannot say clearly.
+   Movement is under [data-motion="full"]; without it everything shows finished. */
+
+/* Opening: a tall track, and a view that stays put while the track is scrolled through. */
+.hero-view {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: max(var(--view, 100svh), 34rem);
+}
+.hero-swap {
+  flex: 1;
+  display: grid;
+  gap: 2.5rem;
+  align-content: end;
+  padding-top: max(13rem, 35vw);
+}
+.hero-title {
+  white-space: nowrap;
+}
+.hero-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(4 54 59 / 0.5), transparent 25%, rgb(4 54 59 / 0.3) 62%, #04363b);
+}
+[data-motion="less"] .hero-photo {
+  bottom: auto;
+  height: max(19rem, 62vw);
+}
+[data-motion="full"] .hero {
+  height: 280svh;
+}
+[data-motion="full"] .hero-view {
+  position: sticky;
+  top: 0;
+  height: max(var(--view, 100svh), 34rem);
+}
+[data-motion="full"] .hero-swap {
+  padding-top: 0;
+  gap: 0;
+}
+[data-motion="full"] .hero-swap > * {
+  grid-area: 1 / 1;
+  align-self: end;
+}
+[data-motion="full"] .hero-title {
+  --gone: clamp(0, (var(--p, 0) - 0.12) * 3.2, 1);
+  opacity: calc(1 - var(--gone));
+  transform: translateY(calc(var(--gone) * -4svh));
+}
+/* Each half of a row comes from its own side; the tick lands when they meet. */
+[data-motion="full"] .hero-match li {
+  --at: clamp(0, (var(--p, 0) - 0.46 - var(--n) * 0.05) * 4, 1);
+  /* Starts and ends gently. */
+  --in: calc(var(--at) * var(--at) * (3 - 2 * var(--at)));
+  opacity: var(--in);
+}
+[data-motion="full"] .hero-match li > :first-child:not(:only-child) {
+  transform: translateX(calc((1 - var(--in)) * -4vw));
+}
+[data-motion="full"] .hero-match li > :last-child:not(:only-child) {
+  transform: translateX(calc((1 - var(--in)) * 4vw));
+}
+[data-motion="full"] .hero-match li > :nth-child(2) {
+  transform: scale(calc(0.8 + var(--in) * 0.2));
+}
+
+/* Four rows share one screen. A row's word and its two sides light up on the same value. */
+.step {
+  --on: 1;
+}
+.step-word {
+  font-size: clamp(2.566rem, min(12vw, 14svh), 11.7rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  padding-bottom: 0.1em;
+  color: transparent;
+  background: linear-gradient(90deg, #fff 45.45%, rgb(255 255 255 / 0.16) 54.55%)
+    calc(100% - var(--on) * 100%) 0 / 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.step-side {
+  opacity: calc(0.25 + var(--on) * 0.75);
+}
+/* Held in view only where all four fit: short phones scroll past them, fully lit. */
+@media (min-height: 48rem), (min-width: 54rem) and (min-height: 38rem) {
+  [data-motion="full"] .steps {
+    height: 240svh;
+  }
+  [data-motion="full"] .steps-view {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100svh;
+  }
+  [data-motion="full"] .steps-list {
+    flex: 1;
+    display: grid;
+    grid-template-rows: repeat(4, 1fr);
+    min-height: 0;
+  }
+  [data-motion="full"] .step {
+    --on: clamp(0, var(--p, 0) * 4.4 - var(--n), 1);
+  }
+}
+
+.both {
+  padding-block: clamp(4rem, 8vw, 8rem);
+}
+@media (min-width: 54rem) and (min-height: 38rem) {
+  [data-motion="full"] .both {
+    height: 250svh;
+    padding-block: 0;
+  }
+  [data-motion="full"] .both-view {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
+  }
+}
+
+/* One card, moved by scrolling, the button or a finger. */
+.lanes {
+  --gap: 0.375rem;
+  gap: var(--gap);
+}
+.ticket-slot {
+  position: absolute;
+  top: 2.75rem;
+  left: 0;
+  width: calc((100% - 2 * var(--gap)) / 3);
+  padding-inline: 0.3rem;
+  transform: translateX(calc(var(--at) * (100% + var(--gap)) + var(--by)));
+  transition: transform 460ms var(--ease-in-out);
+}
+.ticket-slot.held {
+  z-index: 1;
+  transition: none;
+}
+.ticket {
+  cursor: grab;
+  touch-action: pan-y;
+  transition:
+    rotate 200ms var(--ease-out),
+    scale 200ms var(--ease-out),
+    box-shadow 200ms ease;
+}
+.held .ticket {
+  cursor: grabbing;
+  rotate: 1.5deg;
+  scale: 1.02;
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.4);
+}
+@media (min-width: 54rem) {
+  .lanes {
+    --gap: 0.75rem;
+  }
+  .ticket-slot {
+    top: 3.4rem;
+    padding-inline: 0.625rem;
+  }
+}
+
+/* The conversation, seen from each side. Screens are placed in percent of the photo. */
+.talk {
+  display: grid;
+  overflow: hidden;
+}
+.talk-words {
+  padding-block: 4.5rem 2rem;
+}
+.talk-scenes {
+  display: grid;
+}
+.view-switch::before {
+  content: "";
+  position: absolute;
+  inset-block: 0.25rem;
+  left: 0.25rem;
+  width: calc(50% - 0.25rem);
+  border-radius: 6px;
+  background: #fff;
+  transition: transform 260ms var(--ease-out);
+}
+.view-switch[data-as="candidate"]::before {
+  transform: translateX(100%);
+}
+.scene {
+  grid-area: 1 / 1;
+  height: 108vw;
+  overflow: hidden;
+  transition:
+    opacity 420ms var(--ease-out),
+    visibility 420ms;
+}
+.scene.mobile {
+  height: 150vw;
+}
+.scene.away {
+  height: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+.shot {
+  position: relative;
+  aspect-ratio: 16 / 9;
+}
+.laptop .shot {
+  width: 205vw;
+  margin-left: -92vw;
+}
+.mobile .shot {
+  width: 300vw;
+  margin: -8vw 0 0 -152.8vw;
+}
+.shot > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.chat {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  overflow: hidden;
+  background: #f3f9f7;
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  line-height: 1.36;
+}
+.laptop .chat {
+  left: 46.4%;
+  top: 13.4%;
+  width: 44.1%;
+  height: 44.2%;
+}
+.mobile .chat {
+  left: 58.5%;
+  top: 10.3%;
+  width: 18.26%;
+  height: 74.1%;
+  border-radius: 4.2vw;
+}
+.chat-top {
+  display: flex;
+  align-items: center;
+  gap: 0.9em;
+  padding: 0.5em 1.2em;
+  border-bottom: 1px solid var(--color-line);
+  background: #fff;
+}
+.chat-top img {
+  width: 2.2em;
+  height: 2.2em;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+.mobile .chat-top {
+  justify-content: center;
+  padding-block: 1.4em 0.8em;
+}
+.thread {
+  display: grid;
+  align-content: end;
+  gap: 0.5em;
+  padding: 0.7em 1em;
+}
+.mobile .thread {
+  align-content: start;
+  padding: 1em 0.8em;
+}
+.thread p {
+  max-width: 31ch;
+  padding: 0.5em 1em;
+  border-radius: 1em;
+  justify-self: start;
+  background: #d3e6e2;
+}
+.mobile .thread p {
+  max-width: 88%;
+}
+.thread .mine {
+  justify-self: end;
+  background: var(--color-teal);
+  color: #fff;
+}
+.chat-reply {
+  margin: 0 1em 0.9em;
+  padding: 0.45em 1em;
+  border: 1.5px solid var(--color-ink-soft);
+  border-radius: 0.5em;
+  background: #fff;
+  color: var(--color-ink-soft);
+}
+@media (max-width: 53.99rem) {
+  .laptop .chat-reply {
+    display: none;
+  }
+  .laptop .chat {
+    font-size: clamp(0.72rem, 3.3vw, 1rem);
+    line-height: 1.28;
+  }
+  .laptop .chat-top {
+    padding-block: 0.3em;
+  }
+  .laptop .thread p {
+    padding: 0.32em 0.9em;
+  }
+}
+@media (min-width: 54rem) {
+  .talk-words,
+  .talk-scenes {
+    grid-area: 1 / 1;
+  }
+  .talk-words {
+    z-index: 2;
+    align-self: center;
+    padding-block: 2.5rem;
+    pointer-events: none;
+  }
+  .talk-words .view-switch {
+    pointer-events: auto;
+  }
+  .scene,
+  .scene.mobile,
+  .scene.away {
+    height: auto;
+  }
+  .laptop .shot,
+  .mobile .shot {
+    width: 100%;
+    margin: 0;
+  }
+  .shot::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgb(4 54 59 / 0.94) 12%,
+      rgb(4 54 59 / 0.74) 36%,
+      transparent 50%
+    );
+  }
+  .laptop .chat {
+    font-size: 1.06vw;
+  }
+  .mobile .chat {
+    border-radius: 1.45vw;
+    font-size: 1.2vw;
+  }
+}
+
+/* The scene opens like a window as it is reached. */
+[data-motion="full"] .talk {
+  clip-path: inset(
+    calc((1 - var(--p, 1)) * 14vw) calc((1 - var(--p, 1)) * var(--spacing-gutter) * 0.8) 0 round
+      14px
+  );
+}
+[data-motion="full"] .talk-scenes {
+  transform: scale(calc(1.16 - var(--p, 1) * 0.16));
+  transform-origin: 70% 50%;
+}
+
+/* Two halves of one photo. */
+.sides {
+  display: grid;
+  height: clamp(20rem, 46vw, 46rem);
+}
+.side {
+  --in: 0px;
+  position: relative;
+  overflow: hidden;
+  grid-area: 1 / 1;
+  transition: clip-path 620ms var(--ease-in-out);
+}
+.side:first-child {
+  clip-path: inset(0 calc(50% + 0.25rem - var(--in)) 0 0);
+}
+.side:last-child {
+  clip-path: inset(0 0 0 calc(50% + 0.25rem - var(--in)));
+}
+.side img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+.side::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 45%, rgb(4 54 59 / 0.86));
+}
+.side-label {
+  position: absolute;
+  z-index: 1;
+  bottom: clamp(1.25rem, 3vw, 3rem);
+  max-width: calc(50% - var(--spacing-gutter) - 0.75rem);
+  text-decoration: underline;
+  text-decoration-color: var(--color-coral);
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.18em;
+}
+.side:first-child .side-label {
+  left: var(--spacing-gutter);
+}
+.side:last-child .side-label {
+  right: var(--spacing-gutter);
+  text-align: right;
+}
+.side:focus-visible {
+  outline-offset: -6px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .side:hover {
+    z-index: 1;
+    --in: 9%;
+  }
+}
+
+[data-motion="full"] .update:first-child:not(:last-child) {
+  animation: update-in 420ms var(--ease-out) 240ms backwards;
+}
+@keyframes update-in {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.97);
+  }
+}
+[data-motion="full"] .thread p {
+  opacity: 0;
+  transform: translateY(12px) scale(0.96);
+  transform-origin: 0 100%;
+}
+[data-motion="full"] .thread .mine {
+  transform-origin: 100% 100%;
+}
+[data-motion="full"] .thread[data-on="true"] p {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 380ms var(--ease-out),
+    transform 380ms var(--ease-out);
+}
+[data-motion="less"] :is(.ticket-slot, .view-switch::before, .side) {
+  transition: none;
+}
