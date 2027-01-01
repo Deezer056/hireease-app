@@ -1,0 +1,283 @@
+/* The effects the landing page and every other screen share. `--p` comes from useScrollProgress. */
+
+/* A giant line rises into place. */
+.hero-line {
+  display: block;
+}
+.hero-line > span {
+  display: inline-block;
+}
+[data-motion="full"] .hero-line {
+  overflow: clip;
+  overflow-clip-margin: 0.22em;
+}
+[data-motion="full"] .hero-line > span {
+  animation: line-up var(--rise, 1000ms) var(--ease-out) var(--beat, 120ms) backwards;
+}
+@keyframes line-up {
+  from {
+    transform: translateY(125%);
+  }
+}
+/* A sentence that fills in word by word. */
+.said {
+  --on: clamp(0, (var(--p, 0) * (var(--count) + 3) - var(--n)) / 3, 1);
+  opacity: calc(0.2 + var(--on) * 0.8);
+}
+.said-known {
+  white-space: nowrap;
+  background: linear-gradient(var(--color-coral), var(--color-coral)) 0 100% /
+    calc(var(--on) * 100%) 0.085em no-repeat;
+}
+
+/* Portraits pass at different speeds. */
+[data-motion="full"] .drift {
+  transform: translateY(calc((var(--p, 0) - 0.5) * 2 * var(--far)));
+}
+
+/* Pointing at a row fills its row from the left and moves its title along. */
+.fill-row {
+  background: linear-gradient(var(--color-coral), var(--color-coral)) 0 0 / 0 100% no-repeat;
+  transition: background-size 420ms var(--ease-out);
+}
+.fill-row-title {
+  transition: translate 420ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .fill-row:hover {
+    background-size: 100% 100%;
+  }
+  [data-motion="full"] .fill-row:hover .fill-row-title {
+    translate: 1.25rem;
+  }
+}
+
+[data-motion="less"] .fill-row {
+  transition: none;
+}
+
+/* One person in a list on a deep surface. Set --in to 1 to hold it. */
+.person-row {
+  background: linear-gradient(var(--color-teal), var(--color-teal)) 0 0 / calc(var(--in, 0) * 100%)
+    100% no-repeat;
+  transition: background-size 320ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .person-row:hover {
+    --in: 1;
+  }
+}
+[data-motion="less"] .person-row {
+  transition: none;
+}
+
+/* A large heading fills with its own colour from the left. */
+.fill-word {
+  color: transparent;
+  padding-bottom: 0.1em;
+  background: linear-gradient(90deg, var(--color-ink) 45.45%, rgb(6 40 43 / 0.22) 54.55%)
+    calc(100% - var(--p, 1) * 100%) 0 / 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* Progress bars fill one after another. Set --n on each. */
+.bar {
+  display: block;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: color-mix(in srgb, currentColor 20%, transparent);
+}
+.bar::after {
+  content: "";
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--bar, transparent);
+  transform-origin: left;
+  transform: scaleX(clamp(0, var(--p, 1) * 5.5 - var(--n, 0), 1));
+}
+.fill-row:hover .bar {
+  --bar: var(--bar-hover, var(--bar));
+}
+
+/* A match: each side of a row comes from its own side, and the tick lands when they meet. */
+.match-row {
+  --at: clamp(0, (var(--p, 1) * (var(--count) + 1.5) - var(--n)) / 1.5, 1);
+  --in: calc(var(--at) * var(--at) * (3 - 2 * var(--at)));
+}
+[data-motion="full"] .match-row > * > span {
+  opacity: calc(0.15 + var(--in) * 0.85);
+}
+[data-motion="full"] .match-row > :first-child > span {
+  transform: translateX(calc((1 - var(--in)) * -3vw));
+}
+[data-motion="full"] .match-row > :last-child > span {
+  transform: translateX(calc((1 - var(--in)) * 3vw));
+}
+[data-motion="full"] .match-row > :nth-child(2) > span {
+  transform: scale(calc(0.6 + var(--in) * 0.4));
+}
+
+/* The opening of a screen. Its words leave more slowly than its photos. */
+.page-title {
+  font-size: max(2.566rem, min(168vw / var(--longest), 5.85rem));
+  font-weight: 600;
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+}
+.page-title-long {
+  font-size: clamp(2.281rem, 5.2vw, 5.202rem);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+@media (min-width: 54rem) {
+  .page-title:not(.page-title-long) {
+    font-size: min(var(--fit, 200vw) / var(--all), 27svh, 15rem);
+  }
+  .page-title:not(.page-title-long) .hero-line {
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .page-title .hero-line:not(:last-child) {
+    margin-right: 0.16em;
+  }
+}
+[data-motion="full"] .page-hero .page-title {
+  transform: translateY(calc(var(--p, 0) * 5rem));
+}
+[data-motion="full"] .page-hero .hero-drift {
+  transform: translateY(calc(var(--p, 0) * var(--far, -4vw)));
+}
+[data-photos]:is([data-photos="waiting"], [data-photos="live"]) img[data-live]:not([data-plain]) {
+  opacity: 0;
+}
+[data-photos="plain"] > canvas {
+  visibility: hidden;
+}
+
+/* A short form arrives in order: heading first, then each field close behind. */
+[data-motion="full"] .staged > :not(form),
+[data-motion="full"] .staged > form > * {
+  animation: rise-quick 480ms var(--ease-out) var(--beat, 0ms) backwards;
+}
+.staged > :nth-child(2) {
+  --beat: 60ms;
+}
+.staged > form > * {
+  --beat: 120ms;
+}
+.staged > form > :nth-child(2) {
+  --beat: 170ms;
+}
+.staged > form > :nth-child(3) {
+  --beat: 215ms;
+}
+.staged > form > :nth-child(n + 4) {
+  --beat: 255ms;
+}
+.staged > :nth-child(n + 4) {
+  --beat: 300ms;
+}
+
+/* A searched sentence fills in by itself, and what was understood is underlined. */
+.said-now {
+  white-space: pre-wrap;
+}
+.said-now-known {
+  white-space: nowrap;
+  background: linear-gradient(var(--color-coral), var(--color-coral)) 0 100% / 100% 0.075em
+    no-repeat;
+}
+[data-motion="full"] .said-now {
+  animation: said-now 520ms var(--ease-out) var(--beat, 0ms) backwards;
+}
+@keyframes said-now {
+  from {
+    opacity: 0.2;
+    background-size: 0 0.075em;
+  }
+}
+
+/* Opens to the height of what is inside. */
+.opens {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 420ms var(--ease-out);
+}
+.opens[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+[data-motion="less"] .opens {
+  transition: none;
+}
+
+/*
+ * The top of a conversation. It starts tall with a giant name, and scrolling folds it into a bar
+ * that stays in view. Heights are shares of the window so the name lands exactly in the bar.
+ */
+.thread-top {
+  position: sticky;
+  top: -30svh;
+  z-index: 10;
+}
+.thread-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 42svh;
+  padding-bottom: 1rem;
+}
+.page-title.thread-title {
+  font-size: min(9.5vw, 9svh);
+}
+.page-title.thread-title.thread-long {
+  max-height: 2lh;
+  overflow: clip;
+  font-size: min(7.6vw, 6svh);
+  line-height: 1.12;
+}
+/* Stays in place while the rest folds, so the way back is always there. */
+[data-motion="full"] .thread-back {
+  transform: translateY(calc(var(--p, 0) * 30svh));
+}
+@media (min-width: 54rem) {
+  .page-title.thread-title {
+    --shrink: 0.7;
+    font-size: min(6.6vw, 11.5svh);
+  }
+  .page-title.thread-title.page-title-long {
+    font-size: min(3.6vw, 8svh);
+  }
+}
+[data-motion="full"] .page-hero .thread-title {
+  transform-origin: left bottom;
+  transform: scale(calc(1 - var(--p, 0) * var(--shrink, 0.38)));
+}
+.page-hero.thread-hero > :is(canvas, .thread-photo) {
+  opacity: calc(1 - var(--p, 0) * 1.3);
+}
+.thread-about {
+  opacity: calc(1 - var(--p, 0) * 2.5);
+}
+[data-motion="less"] {
+  & .thread-top {
+    top: 0;
+  }
+  & .thread-hero {
+    height: auto;
+    gap: 0.5rem;
+    padding-block: 1rem;
+  }
+  & .page-title.thread-title {
+    font-size: 2.027rem;
+  }
+  & .thread-photo,
+  & .thread-hero > canvas {
+    display: none;
+  }
+  & .thread-about {
+    opacity: 1;
+  }
+}

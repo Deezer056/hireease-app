@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { App } from "./App";
 
 function renderAt(path: string) {
@@ -16,17 +16,19 @@ function renderAt(path: string) {
 
 afterEach(() => {
   cleanup();
-  vi.unstubAllGlobals();
 });
 
 describe("App", () => {
-  it("shows when the API is connected", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => Response.json({ status: "ok", service: "hireease-api", uptimeSeconds: 1 })),
-    );
+  it("opens on the landing page, which says its people are made up", () => {
     renderAt("/");
-    expect(await screen.findByText("The API is connected.")).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1 })).toBeTruthy();
+    expect(screen.getByText(/The people and jobs on this page are made up/)).toBeTruthy();
+  });
+
+  it("says accounts are not ready, from the landing page's own links", () => {
+    renderAt("/");
+    fireEvent.click(screen.getByRole("link", { name: "Sign up" }));
+    expect(screen.getByRole("heading", { name: "You can’t sign in yet" })).toBeTruthy();
   });
 
   it("shows a not-found page for unknown addresses", () => {

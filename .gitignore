@@ -4,6 +4,9 @@ coverage/
 *.log
 *.tsbuildinfo
 
+# Design drafts. Some hold pictures we may not publish.
+.impeccable/
+
 # Secrets: never commit real settings
 .env
 .env.*
